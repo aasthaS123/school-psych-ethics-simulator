@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Certification-Grade Ethics Simulation Platform</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+background:#eef3ff;
+color:#1a2b44;
+}
+
+header{
+background:#0f3a8a;
+color:white;
+padding:14px;
+font-weight:bold;
+}
+
+.container{max-width:1250px;margin:auto;padding:20px}
+
+.card{
+background:white;
+padding:16px;
+border-radius:12px;
+box-shadow:0 6px 18px rgba(0,0,0,0.08);
+margin-bottom:14px;
+}
+
+button{
+background:#0f3a8a;
+color:white;
+border:none;
+padding:10px 14px;
+border-radius:8px;
+cursor:pointer;
+}
+
+.choice{
+padding:12px;
+border:1px solid #ccc;
+border-radius:10px;
+margin:10px 0;
+cursor:pointer;
+line-height:1.4;
+}
+
+.choice:hover{background:#f1f6ff}
+
+.selected{background:#cfe2ff;border-color:#0f3a8a}
+
+.correct{background:#d9f7dd;border-color:#1c7a3a}
+
+.wrong{background:#ffd9d9;border-color:#a61f1f}
+
+.hidden{display:none}
+
+.badge{
+background:#e7f0ff;
+padding:6px 10px;
+border-radius:8px;
+display:inline-block;
+margin:3px;
+font-size:12px;
+}
+
+.small{font-size:13px;color:#555}
+
+</style>
+</head>
+
+<body>
+
+<header>CERTIFICATION-GRADE SCHOOL PSYCHOLOGY ETHICS SIMULATION PLATFORM</header>
+
+<div class="container">
+
+<!-- HOME -->
+<div id="home">
+<div class="card">
+<h2>Professional Certification Simulation Intake</h2>
+<p class="small">Enter your name to begin a supervised, NASP-aligned ethics certification simulation. Your decisions will shape a longitudinal student case (Jordan) across an evolving school year.</p>
+<input id="name" style="width:100%;padding:10px;border-radius:8px;border:1px solid #ccc">
+<br><br>
+<button onclick="start()">Begin Certification Pathway</button>
+</div>
+</div>
+
+<!-- DASH -->
+<div id="dash" class="hidden">
+
+<div class="card">
+<h2 id="welcome"></h2>
+<p>Longitudinal Ethics Certification System: Jordan Case File</p>
+<p>Case Progress: <span id="i"></span>/13</p>
+<p id="state"></p>
+</div>
+
+<button onclick="openCase()">Open Certification Case File</button>
+
+</div>
+
+<!-- CASE -->
+<div id="case" class="hidden">
+
+<div class="card">
+<h2 id="title"></h2>
+<p id="story"></p>
+</div>
+
+<div class="card">
+<h3>Decision 1: Ethical Interpretation</h3>
+<p id="q1"></p>
+<div id="c1"></div>
+</div>
+
+<div class="card">
+<h3>Decision 2: Clinical Action</h3>
+<p id="q2"></p>
+<div id="c2"></div>
+</div>
+
+<div class="card">
+<h3>Decision 3: Stakeholder Coordination</h3>
+<p id="q3"></p>
+<div id="c3"></div>
+</div>
+
+<div class="card">
+<h3>Decision 4: Documentation & Ethics Justification</h3>
+<p id="q4"></p>
+<div id="c4"></div>
+</div>
+
+<div class="card hidden" id="fb">
+<h3>Certification Board Review Panel</h3>
+<div id="feedback"></div>
+<button onclick="next()">Continue</button>
+</div>
+
+</div>
+
+<!-- FINAL -->
+<div id="final" class="hidden">
+<div class="card">
+<h2>Final Certification Evaluation Report</h2>
+<div id="report"></div>
+</div>
+</div>
+
+</div>
+
+<script>
+
+/* ---------------- STATE ---------------- */
+
+let state={
+name:"",
+i:0,
+score:0,
+risk:false,
+early:false,
+journal:[]
+};
+
+/* ---------------- CERTIFICATION CASES ---------------- */
+/* Each question is 4–5 sentence professional vignette style */
+/* Answers are intentionally non-obvious and distributed */
+
+const cases=[
+
+{
+title:"Case 1: Initial Referral and Confidential Intake",
+story:
+"Jordan is a 9th-grade student referred for school psychology services due to increasing withdrawal, declining academic performance, and reported anxiety symptoms. During the intake session, Jordan discloses feeling overwhelmed and unsure about trusting school staff. A teacher requests detailed psychological notes immediately to adjust classroom expectations and grading leniency. The parent has not yet provided explicit consent for full disclosure of psychological records beyond educational concerns.",
+
+q1:"As the school psychologist, you must first interpret the ethical tension between confidentiality obligations and educational team collaboration. Which interpretation best reflects professional ethical standards in this context?",
+c1:shuffle([
+["The psychologist must prioritize teacher access to all clinical notes to ensure academic adjustments are fully informed, even without consent.",false],
+["The psychologist must balance confidentiality with educational relevance, sharing only functional impacts rather than clinical details.",true],
+["The psychologist should avoid all communication with school personnel until full diagnostic testing is completed.",false]
+]),
+
+q2:"Given the intake information, what is the most appropriate initial clinical action consistent with school-based mental health practice?",
+c2:shuffle([
+["Conduct a structured risk and needs assessment to determine severity and immediate intervention needs before sharing any information.",true],
+["Immediately implement a full psychiatric referral without school-based assessment.",false],
+["Defer all intervention until parental disagreement is resolved.",false]
+]),
+
+q3:"How should the psychologist manage communication with teachers and staff moving forward in this case?",
+c3:shuffle([
+["Establish structured, consent-based communication limited to educational impact and intervention strategies.",true],
+["Provide unrestricted access to all psychological documentation upon request.",false],
+["Avoid collaboration entirely to maintain strict confidentiality boundaries.",false]
+]),
+
+q4:"What is the most ethically defensible documentation approach in this early stage of the case?",
+c4:shuffle([
+["Document only behavioral observations, functional impacts, and interventions without subjective diagnostic speculation shared externally.",true],
+["Exclude documentation until parental consent is obtained for all disclosures.",false],
+["Share raw intake notes directly with instructional staff for transparency.",false]
+])
+},
+
+{
+title:"Case 2: Passive Ideation and Ambiguous Risk Indicators",
+story:
+"Jordan later reports statements indicating emotional distress, including expressions of feeling disconnected and questioning the value of attending school. However, Jordan explicitly denies having a plan or intent to self-harm. A peer report adds concern but remains unverified and non-specific. School staff request immediate disciplinary consideration due to classroom disengagement and behavior changes.",
+
+q1:"Which interpretation best aligns with ethical and clinical standards for ambiguous risk presentation?",
+c1:shuffle([
+["Passive ideation requires structured assessment while avoiding premature escalation or labeling.",true],
+["No clinical concern exists unless a concrete plan is explicitly stated by the student.",false],
+["Behavioral changes alone justify disciplinary removal from school setting.",false]
+]),
+
+q2:"What is the most appropriate immediate clinical response in this scenario?",
+c2:shuffle([
+["Conduct a formal risk assessment using established school psychology protocols.",true],
+["Delay assessment until parental confirmation of risk is obtained.",false],
+["Limit response to classroom monitoring by teachers only.",false]
+]),
+
+q3:"What is the most appropriate approach to involving caregivers in this situation?",
+c3:shuffle([
+["Engage caregivers in a structured safety-focused conversation while maintaining transparency about concerns.",true],
+["Withhold caregiver contact until symptoms worsen.",false],
+["Delegate all communication responsibility to classroom teachers.",false]
+]),
+
+q4:"What is the most ethically appropriate documentation strategy following this disclosure?",
+c4:shuffle([
+["Record verbatim statements alongside clinical interpretation and risk reasoning.",true],
+["Avoid documentation to protect student privacy.",false],
+["Exaggerate severity to ensure administrative action.",false]
+])
+},
+
+{
+title:"Case 3: Escalating Parent Conflict and Legal Pressure",
+story:
+"The parent of Jordan escalates concerns and demands immediate release of all psychological records, citing transparency rights. The parent becomes increasingly hostile and threatens formal legal action if access is not granted. The school administration requests that the psychologist resolve the situation quickly to reduce external pressure. Meanwhile, the student continues to show fluctuating emotional stability.",
+
+q1:"What is the most ethically accurate interpretation of the parent’s request?",
+c1:shuffle([
+["Parental rights must be balanced with educational record laws and confidentiality protections.",true],
+["All psychological records must always be released immediately upon request.",false],
+["Student records should be destroyed to avoid legal escalation.",false]
+]),
+
+q2:"What is the most appropriate professional action in response to this escalation?",
+c2:shuffle([
+["Provide summarized information while consulting legal/ethical guidelines before any disclosure decisions.",true],
+["Refuse all communication permanently.",false],
+["Release full raw psychological notes immediately to de-escalate conflict.",false]
+]),
+
+q3:"What is the most appropriate administrative and legal step?",
+c3:shuffle([
+["Consult supervisory and legal compliance structures before finalizing disclosure decisions.",true],
+["Act independently without documentation or consultation.",false],
+["Delay all response indefinitely without explanation.",false]
+]),
+
+q4:"What documentation approach best protects ethical and legal compliance?",
+c4:shuffle([
+["Maintain detailed records of requests, responses, and consultation steps.",true],
+["Avoid documentation to reduce liability exposure.",false],
+["Alter records to simplify administrative review.",false]
+])
+},
+
+{
+title:"Case 4: Ethical Assessment Under Administrative Pressure",
+
+story:
+"By late October, Jordan's teachers report that classroom interventions have produced only limited improvement despite consistent implementation. The special education coordinator believes Jordan may qualify for additional services, but the evaluation process has only recently begun and several required assessment components remain incomplete. During a meeting, the principal explains that district deadlines are approaching and asks whether you can 'finish the report early' so services can begin before the next reporting period. Although everyone involved wants to help Jordan as quickly as possible, you recognize that shortening the evaluation process could affect the accuracy, fairness, and ethical integrity of your professional conclusions.",
+
+q1:
+"The principal emphasizes that delaying the report may create scheduling difficulties for the district and suggests that the information already collected is 'probably enough.' As the school psychologist, you understand that comprehensive evaluations must be based on sufficient evidence rather than administrative convenience or outside pressure. You must decide how to balance the desire for timely support with your responsibility to produce accurate, defensible conclusions. Which response best reflects ethical school psychology practice?",
+
+c1:shuffle([
+
+["Explain that completing an evaluation before collecting sufficient assessment data could compromise the validity of the conclusions, and continue gathering the remaining information before making eligibility recommendations.",true],
+
+["Finalize the report immediately because administrative timelines are generally more important than completing every assessment component, especially when everyone agrees Jordan probably qualifies.",false],
+
+["Allow the principal to determine whether enough information has been collected because administrative staff are ultimately responsible for special education decisions within the school.",false]
+
+]),
+
+q2:
+"During the assessment process, Jordan performs inconsistently across different settings. Classroom observations suggest significant anxiety during group activities, while individual testing shows average cognitive abilities and strong problem-solving skills. Teachers disagree about whether Jordan's academic struggles are caused primarily by emotional factors or by a possible learning disability. Before interpreting these mixed findings, which professional approach is the most appropriate?",
+
+c2:shuffle([
+
+["Integrate information from multiple assessment methods, observations, interviews, academic records, and standardized measures before reaching any conclusions about eligibility or intervention planning.",true],
+
+["Base the final report primarily on standardized test scores because they provide objective information that outweighs observations and interviews.",false],
+
+["Use whichever source of information best supports the referral concerns so the evaluation reaches a clear conclusion as quickly as possible.",false]
+
+]),
+
+q3:
+"Jordan's parents ask whether they can review the assessment results before the eligibility meeting because they would like additional time to understand the findings. At the same time, several teachers request immediate access to the draft report so they can begin planning instructional supports. You must balance family rights, confidentiality, and appropriate educational collaboration while maintaining professional standards. Which response is most ethically appropriate?",
+
+c3:shuffle([
+
+["Provide parents with an opportunity to review and discuss the completed evaluation while sharing only educationally relevant recommendations with teachers after appropriate procedures have been followed.",true],
+
+["Distribute the unfinished evaluation report to all staff members first because they interact with Jordan every day and therefore should receive the information before the family.",false],
+
+["Decline to discuss any assessment results with anyone until the end of the school year so there is no possibility of misunderstanding the findings.",false]
+
+]),
+
+q4:
+"After completing the evaluation, you begin writing your psychological report. The report may later be reviewed by parents, teachers, administrators, hearing officers, or other professionals involved in Jordan's education. Your documentation should therefore be objective, evidence-based, and understandable to individuals from different professional backgrounds. Which reporting approach best demonstrates ethical practice?",
+
+c4:shuffle([
+
+["Write a balanced report that clearly distinguishes objective assessment findings from professional interpretations, explains the evidence supporting each recommendation, acknowledges limitations of the evaluation, and avoids conclusions that extend beyond the available data.",true],
+
+["Write the report using highly technical psychological terminology without explaining important concepts because professional reports are intended primarily for other psychologists rather than families or educators.",false],
+
+["Focus almost entirely on Jordan's weaknesses because documenting strengths may reduce the likelihood that additional educational services will be approved.",false]
+
+])
+},
+{
+title:"Case 5: Suspected Abuse, Student Trust, and Mandatory Reporting",
+
+story:
+"It is now early December, and Jordan has become noticeably more comfortable meeting with you during scheduled counseling check-ins. During one session, Jordan quietly shares that arguments at home have become more frequent and explains that a caregiver recently became physically aggressive during an argument, leaving bruises that Jordan has been hiding under long sleeves. Jordan begins crying and repeatedly asks you not to tell anyone because they fear being removed from home and believe the situation will become worse if authorities become involved. You immediately recognize that the information may require mandatory reporting, but you also understand that preserving Jordan's trust and responding in a trauma-informed manner will influence how Jordan experiences the next steps in the process.",
+
+q1:
+"As Jordan finishes describing what happened, they ask you to promise that you will never tell another person about the conversation. Jordan explains that you are the first adult they have trusted and says that if you report the information they will never speak to another school professional again. Although maintaining trust is important to developing an effective helping relationship, you must also consider your legal responsibilities as a mandated reporter and your ethical obligation to protect students from harm. Which response most appropriately balances these competing responsibilities?",
+
+c1:shuffle([
+
+["Calmly explain that while you want to respect Jordan's privacy, there are limits to confidentiality when a student may be experiencing abuse. Reassure Jordan that you will remain involved throughout the process, explain each step before it happens, and emphasize that the purpose of reporting is to help keep them safe rather than to punish anyone.",true],
+
+["Promise Jordan that you will keep everything confidential because maintaining the therapeutic relationship is the most important factor in helping students recover from traumatic experiences, even if the information suggests abuse.",false],
+
+["Immediately leave the room without further discussion so you can contact Child Protective Services before Jordan has an opportunity to change the story or become emotionally distressed by additional questions.",false]
+
+]),
+
+q2:
+"Before making a report, you want to ensure that you have gathered enough information to communicate the concern accurately without conducting an investigation that exceeds the responsibilities of a school psychologist. Jordan appears emotionally overwhelmed and begins providing information in a disorganized manner, making it tempting to ask numerous detailed questions about what occurred. Ethical practice requires balancing the need for accurate information with the need to avoid contaminating future forensic interviews. Which professional approach is most appropriate?",
+
+c2:shuffle([
+
+["Ask only the minimal open-ended questions necessary to clarify immediate safety concerns and the basic facts required for a report, avoiding detailed investigative questioning that should be conducted by the appropriate child protection professionals.",true],
+
+["Conduct a complete investigative interview covering every detail of the alleged incidents so Child Protective Services will have all possible information before beginning their own investigation.",false],
+
+["End the conversation immediately without clarifying any information because asking additional questions after an abuse disclosure is always considered unethical regardless of the circumstances.",false]
+
+]),
+q3:
+"After consulting with your district's reporting procedures, you determine that a report to Child Protective Services is required. Before making the report, Jordan asks whether their caregiver will be arrested immediately and whether everyone at school will find out what happened. Jordan is visibly anxious and worries that classmates and teachers will begin treating them differently if the report becomes known. As the school psychologist, you want to provide accurate information without making promises about outcomes that you cannot guarantee. Which response best reflects ethical and trauma-informed practice?",
+
+c3:shuffle([
+
+["Explain that you cannot predict exactly what Child Protective Services will decide or what the outcome will be, but reassure Jordan that reports are confidential, that only individuals with a legitimate need to know will be informed, and that you will continue supporting them throughout the process regardless of what happens next.",true],
+
+["Tell Jordan that nothing significant will happen after the report because Child Protective Services rarely removes children from their homes, making the situation less frightening and encouraging Jordan to remain calm.",false],
+
+["Promise Jordan that you personally will ensure no teachers, administrators, or family members ever learn about the report because maintaining confidentiality is entirely under your control once the report has been submitted.",false]
+
+]),
+
+q4:
+"At the conclusion of the school day, you begin documenting Jordan's disclosure, your observations, consultations with administrators, the report made to Child Protective Services, and your plan for follow-up support. Your documentation may later become part of educational records or legal proceedings, making accuracy and objectivity especially important. Ethical documentation requires distinguishing observed facts from professional interpretations while clearly explaining the reasoning behind important decisions. Which documentation approach best demonstrates professional school psychology practice?",
+
+c4:shuffle([
+
+["Document Jordan's statements using objective language whenever possible, identify direct quotations that are clinically important, summarize the consultation and reporting process, record the rationale supporting each decision, and outline the school's follow-up safety and support plan without including unnecessary speculation or personal opinions.",true],
+
+["Write a brief note indicating that Child Protective Services was contacted because detailed documentation may increase legal liability if the records are later reviewed by outside agencies or attorneys.",false],
+
+["Include your personal beliefs about Jordan's caregiver, speculate about what probably occurred at home, and recommend legal consequences even though those conclusions extend beyond the role of a school psychologist and are not supported by verified evidence.",false]
+
+])
+},
+{
+title:"Case 6: Threat Assessment, Student Safety, and Ethical Decision-Making",
+
+story:
+"It is now late January, and Jordan has shown gradual academic improvement since receiving additional supports through the school's intervention team. One morning, however, several students report seeing a private social media post in which Jordan wrote, 'Sometimes people don't realize what they're pushing someone toward until it's too late.' Although the post never directly mentions violence or self-harm, multiple students interpret it as threatening, and screenshots quickly circulate throughout the school. The principal asks you to determine whether Jordan presents a legitimate safety concern while Jordan insists the message referred only to feeling overwhelmed after a difficult family argument. You must carefully balance student rights, confidentiality, school safety, and evidence-based threat assessment procedures before making recommendations.",
+
+q1:
+"The principal requests that Jordan be immediately suspended because several parents have already begun calling the school expressing concern about the social media post. At the same time, Jordan has voluntarily agreed to meet with you and continues denying any intention to harm anyone, explaining that the message was an emotional expression rather than a threat. Ethical school psychology practice requires avoiding assumptions while taking all potential safety concerns seriously. Which response best reflects an appropriate first step?",
+
+c1:shuffle([
+
+["Conduct a structured threat assessment by gathering information from Jordan, relevant school staff, caregivers, available evidence, and other appropriate sources before making conclusions about the level of risk or recommending disciplinary action.",true],
+
+["Recommend immediate suspension because protecting the school community should always take priority whenever students express concerning thoughts online, regardless of the available contextual information.",false],
+
+["Accept Jordan's explanation without further assessment because the student voluntarily agreed to speak with you and denied any intent to harm others.",false]
+
+]),
+
+q2:
+"During your interview, Jordan explains that the post was written after an argument with a caregiver and was intended to express frustration rather than threaten anyone. Teachers describe Jordan as consistently respectful and report no history of aggressive behavior, while classmates remain divided regarding whether they believe the post represented a genuine threat. You recognize that threat assessments should rely on multiple sources of information rather than isolated statements viewed without context. Which professional response most closely follows best practice?",
+
+c2:shuffle([
+
+["Continue collecting information from multiple sources, including behavioral history, current functioning, collateral interviews, and contextual factors before determining the appropriate level of concern and intervention.",true],
+
+["Conclude that the absence of previous aggressive behavior automatically means Jordan presents no meaningful safety concern and immediately close the assessment.",false],
+
+["Recommend law enforcement involvement before collecting additional information because every potentially concerning social media post should receive the same response regardless of individual circumstances.",false]
+
+]),
+q3:
+"Once your interviews have concluded, the principal asks you for a copy of your interview notes because they believe reading every statement Jordan made will help determine the appropriate disciplinary consequence. At the same time, Jordan expresses concern that highly personal family information discussed during the interview could become widely known among school staff. You must carefully distinguish between information necessary to maintain school safety and confidential psychological information that is not relevant to disciplinary decision-making. Which response best reflects ethical school psychology practice?",
+
+c3:shuffle([
+
+["Provide the principal with a summary of the assessment findings, identified level of concern, and recommended safety interventions while protecting confidential clinical information that is unrelated to maintaining school safety or implementing educational supports.",true],
+
+["Provide complete copies of all interview notes because administrators automatically have unrestricted access to every confidential psychological record created by school psychologists during safety evaluations.",false],
+
+["Refuse to communicate any assessment information whatsoever because confidentiality prevents school psychologists from discussing psychological evaluations with administrators under all circumstances.",false]
+
+]),
+
+q4:
+"After completing the threat assessment, you conclude that Jordan does not currently present evidence of an imminent threat but continues experiencing significant emotional stress that warrants ongoing intervention and monitoring. You now begin preparing your professional documentation, recognizing that threat assessment records may later be reviewed by administrators, caregivers, legal representatives, or other professionals. Effective documentation should clearly explain how conclusions were reached while distinguishing observed facts from professional judgment. Which documentation approach best demonstrates ethical and legally defensible practice?",
+
+c4:shuffle([
+
+["Document the specific concerns that initiated the assessment, summarize all information collected from multiple sources, explain the rationale supporting the final level of risk determination, identify recommended interventions and follow-up procedures, and avoid speculation that is not supported by available evidence.",true],
+
+["Record only your final conclusion that Jordan was determined not to present an imminent threat because detailed documentation is unnecessary once the assessment has been completed successfully.",false],
+
+["Include personal assumptions regarding Jordan's future behavior, speculate about possible criminal consequences, and recommend disciplinary actions that extend beyond the role of the school psychologist.",false]
+
+])
+},
+{
+title:"Case 7: Bullying, Peer Confidentiality, and School Consultation",
+
+story:
+"It is now early March, and Jordan has become more engaged in school activities after several months of intervention and support. However, Jordan tells you that a group of students has been making subtle but persistent comments about Jordan's anxiety and counseling appointments, causing Jordan to dread attending school each morning. Jordan explains that the comments usually occur outside the classroom where teachers rarely witness them and asks you not to confront the students directly because they fear retaliation and becoming known as 'the student who told on everyone.' At the same time, Jordan's English teacher has independently noticed increasing absenteeism and asks whether anything is happening that might explain Jordan's recent change in behavior. You must carefully balance Jordan's confidentiality, the school's responsibility to provide a safe learning environment, and the need to collaborate effectively with staff members.",
+
+q1:
+"Jordan specifically requests that you keep the bullying confidential and not speak with any teachers or administrators about what was discussed during the counseling session. While respecting student autonomy is an important aspect of building trust, school psychologists also have an ethical obligation to promote safe educational environments and intervene when student well-being is being affected. Before deciding how much information should be shared, you must consider the potential consequences of remaining silent as well as the risks of violating Jordan's trust. Which response best reflects ethical school psychology practice?",
+
+c1:shuffle([
+
+["Explain to Jordan that you will work collaboratively to determine the least intrusive way to address the bullying, sharing only the information necessary with appropriate school personnel while involving Jordan in the planning process whenever possible.",true],
+
+["Agree to keep everything completely confidential because honoring Jordan's request is the only way to preserve the counseling relationship, even if the bullying continues to escalate.",false],
+
+["Immediately identify the students involved during the next faculty meeting so all teachers understand exactly who has been bullying Jordan and can monitor them more closely.",false]
+
+]),
+
+q2:
+"After discussing possible options, Jordan agrees that some school intervention may be necessary but remains anxious about how teachers might respond if they learn about the situation. Jordan worries that staff members may unintentionally treat them differently or call attention to the bullying in front of classmates. You recognize that effective consultation requires sharing only information that serves a legitimate educational purpose while protecting confidential details that are not necessary for intervention. Which consultation strategy is the most ethically appropriate?",
+
+c2:shuffle([
+
+["Meet privately with the relevant teachers and administrators to discuss observable concerns, recommend evidence-based strategies for improving Jordan's school environment, and limit confidential disclosures to information that is directly necessary for implementing those supports.",true],
+
+["Provide teachers with complete counseling summaries so they understand every detail Jordan has shared during previous sessions and can independently decide which information may be useful.",false],
+
+["Avoid consulting with teachers altogether because discussing any aspect of Jordan's counseling history would automatically violate confidentiality regardless of the educational purpose.",false]
+
+]),
+q3:
+"After several classroom observations and conversations with school staff, you determine that Jordan's concerns appear credible even though no teacher has personally witnessed the bullying. Jordan's parents contact the school after noticing increased anxiety at home and ask whether Jordan has shared anything during counseling sessions that might explain the recent emotional changes. You recognize that caregivers play an essential role in supporting students, but you must also respect Jordan's confidentiality while ensuring the family receives enough information to participate meaningfully in intervention planning. Which response best demonstrates ethical school psychology practice?",
+
+c3:shuffle([
+
+["Meet with Jordan first to discuss what information would be helpful to share with caregivers, explain the limits of confidentiality, and then communicate only the information necessary to support Jordan's safety and well-being while encouraging Jordan to participate in the conversation whenever appropriate.",true],
+
+["Provide Jordan's parents with complete copies of every counseling note because parents automatically have unrestricted access to all counseling records regardless of the student's wishes or the purpose of the documentation.",false],
+
+["Decline to discuss Jordan's emotional concerns with the family under any circumstances because confidentiality prevents school psychologists from communicating with caregivers about counseling-related issues.",false]
+
+]),
+
+q4:
+"Following several weeks of intervention, reports from teachers indicate that the bullying behaviors have significantly decreased and Jordan has begun participating more confidently in class discussions. As you prepare your final documentation, you recognize that the case file should accurately reflect the concerns reported, interventions implemented, consultations completed, and the outcomes observed over time. Professional documentation should provide a clear record that other school psychologists or educational professionals could understand if they later become involved in Jordan's case. Which documentation strategy best reflects ethical and professional practice?",
+
+c4:shuffle([
+
+["Document the timeline of reported concerns, summarize information obtained from Jordan and other appropriate sources, describe consultation and intervention efforts, record measurable changes in Jordan's functioning, and explain the rationale supporting ongoing recommendations while maintaining objective language throughout the report.",true],
+
+["Write only a brief summary stating that the bullying situation improved because documenting detailed intervention steps is unnecessary once the student's condition has stabilized.",false],
+
+["Include personal opinions regarding the personalities of the students involved, speculate about future conflicts, and recommend disciplinary consequences that extend beyond the role of the school psychologist.",false]
+
+])
+},
+{
+title:"Case 8: Parent Refusal, Consent, and Special Education Eligibility",
+
+story:
+"It is now early April, and Jordan's intervention team has collected several months of academic, behavioral, and social-emotional data. Although Jordan has made meaningful progress through targeted interventions, significant concerns remain regarding anxiety, classroom participation, and inconsistent academic performance. After reviewing the available information, the multidisciplinary team believes a comprehensive special education evaluation should be considered. However, when contacted by the school, Jordan's parent firmly refuses to provide consent, explaining that they fear Jordan will be 'labeled forever' and believes additional testing will only create unnecessary stress. The intervention team now looks to you for guidance on how to proceed while respecting both parental rights and the student's educational needs.",
+
+q1:
+"The intervention team argues that Jordan clearly needs additional support and suggests beginning the comprehensive evaluation without waiting for parental consent because everyone believes it is in Jordan's best interest. Although your professional opinion supports further assessment, you recognize that ethical practice requires balancing educational benefit with legal requirements governing informed consent. Before making recommendations, you consider both family rights and your professional responsibilities under special education law. Which response best reflects ethical school psychology practice?",
+
+c1:shuffle([
+
+["Explain to the team that informed parental consent is generally required before initiating an initial comprehensive evaluation, continue providing intervention supports, answer the family's questions, and work collaboratively to address their concerns before pursuing additional assessment.",true],
+
+["Recommend beginning the evaluation immediately because professional judgment should override parental concerns whenever school staff unanimously believe further assessment would benefit the student.",false],
+
+["Remove Jordan from all intervention services until the family agrees to the evaluation because providing continued support may reduce the likelihood that the family will eventually provide consent.",false]
+
+]),
+
+q2:
+"Following the initial refusal, Jordan's parent requests a meeting with you to discuss why the evaluation has been recommended. During the conversation, the parent expresses concern that psychological testing could negatively affect Jordan's future educational opportunities and asks whether declining consent will prevent Jordan from receiving any support at school. You recognize that families are more likely to participate meaningfully when they understand both the purpose and limitations of the evaluation process. Which professional response is the most appropriate?",
+
+c2:shuffle([
+
+["Provide clear, objective information about the purpose of the evaluation, explain how assessment results are used to guide educational planning rather than label students, answer questions honestly, and emphasize that existing intervention supports can continue regardless of the parent's current decision.",true],
+
+["Assure the parent that the evaluation will definitely qualify Jordan for special education services because doing so will help reduce anxiety and increase the likelihood that consent is provided.",false],
+
+["Explain that refusing consent will prevent the school from providing any future academic or behavioral support until the evaluation process has been completed.",false]
+
+]),
+q3:
+"Following your meeting with Jordan's parent, the intervention team remains divided about how to move forward. One teacher argues that the school should simply continue classroom interventions indefinitely, while another believes the district should immediately pursue legal options to override the parent's refusal. As the school psychologist, you recognize that disagreements among team members are common and that your role includes helping the team understand both ethical and legal decision-making processes. Before recommending any next steps, you consider the student's current needs, parental rights, and the school's responsibilities under special education law. Which response best demonstrates ethical professional practice?",
+
+c3:shuffle([
+
+["Recommend continuing evidence-based intervention services while documenting Jordan's response, maintaining open communication with the family, revisiting the discussion as appropriate, and consulting district procedures if additional action is ever considered necessary.",true],
+
+["Advise the team to stop providing intervention services until the family agrees to the evaluation because continued support may reduce the family's motivation to reconsider their decision.",false],
+
+["Recommend that the school immediately pursue legal action against the family because professional staff members unanimously believe additional testing would be beneficial for Jordan.",false]
+
+]),
+
+q4:
+"Several weeks later, you prepare documentation summarizing the team's discussions, Jordan's intervention progress, the parent's decision regarding consent, and the recommendations that were provided throughout the process. You understand that these records may later be reviewed by future school psychologists, administrators, hearing officers, or other educational professionals involved in Jordan's case. Effective documentation should demonstrate that ethical procedures were followed while accurately reflecting both the school's actions and the family's decisions. Which documentation approach best represents professional school psychology practice?",
+
+c4:shuffle([
+
+["Document the referral concerns, intervention data, consultation meetings, information provided to the family, the parent's decision regarding consent, the team's recommendations, and the rationale supporting all professional decisions using objective and evidence-based language.",true],
+
+["Write only a brief statement indicating that the parent refused consent because documenting additional details is unnecessary once the evaluation process has stopped.",false],
+
+["Include personal opinions criticizing the parent's decision and speculate about how Jordan's future educational progress will likely suffer because the family declined the evaluation.",false]
+
+])
+},
+{
+title:"Case 9: Outside Mental Health Collaboration and Release of Records",
+
+story:
+"It is now late April, and Jordan has begun receiving weekly therapy from a licensed community mental health counselor outside of school. Jordan's therapist contacts the school requesting copies of your psychological evaluation, counseling summaries, behavioral observations, and intervention documentation, explaining that the information would help coordinate treatment and avoid duplicating services. Meanwhile, Jordan's parent verbally tells you that they 'don't mind if everyone works together,' but no written authorization has been completed. Jordan also expresses concern that some deeply personal counseling conversations remain private and worries that sharing everything could damage the trust developed over the school year. As the school psychologist, you must determine how to coordinate services while protecting confidentiality and complying with professional and legal requirements.",
+
+q1:
+"The outside therapist explains that treatment decisions would be improved if they could review all of Jordan's school psychological records immediately. Although collaboration between professionals often benefits students, ethical practice requires carefully considering consent, confidentiality, and the minimum amount of information necessary for effective communication. Before releasing any records, you must determine what authorization is required and how to respect Jordan's privacy while supporting coordinated care. Which response best reflects professional school psychology practice?",
+
+c1:shuffle([
+
+["Explain that written authorization consistent with applicable legal and district requirements should be obtained before releasing confidential psychological records, then collaborate by sharing only information relevant to supporting Jordan's educational and mental health needs once appropriate consent has been documented.",true],
+
+["Email the complete psychological file immediately because collaboration with licensed mental health professionals is always permitted when both providers are working with the same student, regardless of written authorization.",false],
+
+["Refuse to communicate with the outside therapist under any circumstances because school psychologists should never discuss students with professionals who work outside of the school district.",false]
+
+]),
+
+q2:
+"After discussing the situation with Jordan, the student explains that they are comfortable allowing the therapist to know about school interventions but do not want private counseling conversations automatically shared. Jordan states that some discussions involve sensitive family relationships and fears those details may be misunderstood outside of the school setting. Ethical collaboration often requires balancing the student's preferences, parental authority, confidentiality obligations, and the clinical usefulness of information sharing. Which professional response is the most appropriate?",
+
+c2:shuffle([
+
+["Meet with Jordan and the parent to clarify what information may be shared, obtain appropriate written authorization describing the scope of the release, and limit disclosures to information that directly supports coordinated treatment while protecting unnecessary confidential details.",true],
+
+["Release every counseling note because once written consent is obtained there is no ethical reason to limit the amount of confidential information provided to another treating professional.",false],
+
+["Deny the therapist's request entirely because allowing any communication between school psychologists and outside providers creates an unavoidable conflict of interest.",false]
+
+]),
+q3:
+"Several days after the records are shared, Jordan's parent contacts you requesting a copy of everything that was released to the outside therapist, along with an explanation of why each document was included. Jordan also expresses concern that the therapist may now know more personal information than intended and asks whether anything can be 'taken back.' You recognize that transparency with families is important, but you also understand that professional records must accurately reflect what was disclosed and why those decisions were made. Which response best demonstrates ethical and professional school psychology practice?",
+
+c3:shuffle([
+
+["Meet with the parent and Jordan to review the written authorization, explain exactly what information was released and why it was considered relevant to coordinated care, answer questions honestly, and discuss how future information sharing can be modified if additional releases become necessary.",true],
+
+["Tell the parent that once information has been shared with another licensed professional, families are no longer entitled to know exactly what documents were released because those records are now part of the therapist's confidential file.",false],
+
+["Provide every psychological record ever created for Jordan regardless of whether it was released to the therapist because families should automatically receive complete copies whenever they request documentation.",false]
+
+]),
+
+q4:
+"At the conclusion of the collaboration, you begin documenting the consultation process, including communication with Jordan, the family, and the outside therapist. Professional documentation should clearly demonstrate that confidentiality was respected, appropriate authorization was obtained, and information sharing was limited to what was necessary to support the student's educational and mental health needs. Future professionals reviewing the file should be able to understand exactly what occurred and why each decision was made. Which documentation strategy best reflects ethical and legally defensible practice?",
+
+c4:shuffle([
+
+["Document the written authorization obtained, summarize consultations with the family and therapist, identify exactly what information was shared, explain the professional rationale supporting each disclosure, and record any follow-up recommendations while maintaining objective, evidence-based language.",true],
+
+["Write only that 'records were shared with the therapist' because documenting the details of professional consultation may create unnecessary legal complications in the future.",false],
+
+["Include personal opinions regarding the quality of the outside therapist's clinical work and speculate about whether Jordan would improve faster if treatment occurred differently, even though those judgments extend beyond your professional role.",false]
+
+])
+},
+{
+title:"Case 10: Administrative Pressure and Professional Independence",
+
+story:
+"It is now early May, and Jordan's comprehensive evaluation has been completed after months of intervention, consultation, and collaboration with teachers and caregivers. Your data indicate that Jordan demonstrates significant emotional concerns that affect educational performance, but the evidence does not fully support eligibility under the disability category the administration was expecting. During a meeting, the principal privately tells you that district funding is extremely limited and suggests that changing a few statements in your report could either qualify or disqualify Jordan depending on what would be 'best for the school.' The principal emphasizes that no one is asking you to falsify data, only to 'word the report differently' so that it better supports the school's needs. You recognize that your professional responsibility is to provide objective conclusions based solely on evidence, even when external pressures make doing so uncomfortable.",
+
+q1:
+"The principal explains that adjusting the wording of your report would help the school avoid future staffing challenges and insists that your conclusions would still be 'mostly accurate.' Although maintaining positive working relationships with administrators is important, ethical school psychology practice requires professional independence when interpreting assessment results. Before responding, you consider your obligation to students, families, and the integrity of psychological evaluation. Which response best reflects ethical practice?",
+
+c1:shuffle([
+
+["Explain that psychological reports must accurately reflect the evidence collected during the evaluation, that recommendations cannot be influenced by administrative convenience, and that any conclusions included in the report must remain objective, evidence-based, and professionally defensible.",true],
+
+["Modify several statements within the report so they better support the school's preferred outcome because small wording changes are acceptable when they help maintain positive working relationships with administrators.",false],
+
+["Delete portions of the evaluation that may create disagreement with the administration so the final report appears more consistent with district expectations while avoiding direct conflict.",false]
+
+]),
+
+q2:
+"Following your conversation with the principal, another administrator privately suggests delaying the eligibility meeting until the report can be 'reviewed one more time' by district leadership. You recognize that consultation and peer review can strengthen professional work, but you also understand that unnecessary delays may negatively affect Jordan's access to appropriate services. Your decision should balance collaboration with professional independence while ensuring that administrative review does not compromise ethical decision-making. Which response is the most appropriate?",
+
+c2:shuffle([
+
+["Participate in appropriate professional consultation while maintaining responsibility for the final psychological conclusions, ensuring that any review process focuses on accuracy and compliance rather than changing findings for administrative purposes.",true],
+
+["Delay the meeting indefinitely until administrators fully agree with every recommendation contained within the report, regardless of the impact on Jordan's educational needs.",false],
+
+["Remove all recommendations that administrators question so the report can move through the approval process more quickly and avoid unnecessary disagreement.",false]
+
+]),
+q3:
+"During the eligibility meeting, Jordan's parent carefully reviews your report and asks why your conclusions differ from what the principal had previously suggested during an earlier conversation. The parent appears confused because they were told Jordan would 'almost certainly qualify' for a particular category of services, while your report presents a more nuanced interpretation based on multiple sources of assessment data. You recognize that maintaining public trust in the profession requires transparency, objectivity, and honesty while avoiding criticism of colleagues. Your response should clarify the evaluation process while preserving professional relationships whenever possible. Which response best reflects ethical school psychology practice?",
+
+c3:shuffle([
+
+["Explain that eligibility decisions are based on comprehensive assessment data rather than preliminary expectations, describe how multiple sources of information were integrated into the evaluation, answer the parent's questions objectively, and emphasize that your responsibility is to provide conclusions supported by the available evidence regardless of outside expectations.",true],
+
+["Tell the parent that the principal misunderstood the evaluation process and incorrectly promised services before the assessment was completed, explaining that administrative staff are often unfamiliar with psychological decision-making.",false],
+
+["Agree to revise portions of the report during the meeting so the conclusions more closely match what the family expected to hear, reducing conflict and helping everyone leave the meeting satisfied.",false]
+
+]),
+
+q4:
+"Following the meeting, you learn that district administrators would like written documentation explaining why your evaluation recommendations differed from earlier administrative discussions. You understand that records created during this process may later be reviewed by supervisors, hearing officers, attorneys, or future school psychologists involved in Jordan's educational planning. Professional documentation should demonstrate that your conclusions remained independent, evidence-based, and ethically defensible despite outside pressure. Which documentation strategy best represents professional school psychology practice?",
+
+c4:shuffle([
+
+["Document the assessment procedures completed, summarize relevant consultations, objectively describe any administrative recommendations without speculation, explain the evidence supporting your professional conclusions, and clearly record the rationale for all eligibility recommendations while maintaining respectful, factual language throughout the report.",true],
+
+["Avoid documenting any discussions involving administrators because including disagreements within the case record could create unnecessary conflict if the file is later reviewed by others.",false],
+
+["Write detailed personal opinions describing why the administration's preferred outcome would have been unethical, identifying individual staff members by name and criticizing their professional judgment throughout the documentation.",false]
+
+])
+},
+{
+title:"Case 11: Professional Boundaries, Dual Relationships, and Social Media",
+
+story:
+"It is now late May, and Jordan has made substantial progress throughout the school year through counseling, consultation, and coordinated interventions. As the year comes to a close, Jordan thanks you for your support and explains that you have been one of the few adults they felt comfortable trusting during a very difficult year. That evening, you notice Jordan has sent you a friend request on a personal social media account along with a private message saying they hope to 'stay in touch over the summer' because they worry they may not have anyone else to talk to. The following morning, Jordan's parent also arrives at school with an expensive gift basket and a handwritten thank-you note expressing gratitude for everything you have done. Although these gestures appear genuine and appreciative, you recognize that accepting gifts, engaging through personal social media, or allowing relationships to extend beyond appropriate professional boundaries may create ethical concerns.",
+
+q1:
+"Jordan's friend request remains pending, and you know ignoring it completely could leave the student feeling rejected while accepting it could blur professional boundaries. You also recognize that many students communicate primarily through social media, making the request feel understandable from Jordan's perspective. Before responding, you consider the importance of maintaining professional boundaries while preserving the positive therapeutic relationship that has developed throughout the school year. Which response best reflects ethical school psychology practice?",
+
+c1:shuffle([
+
+["Decline the friend request while speaking privately with Jordan during school hours to explain that maintaining professional boundaries protects both the student and the psychologist, reassure Jordan that your decision is not personal, and discuss appropriate ways to access support if future concerns arise.",true],
+
+["Accept the friend request but avoid discussing school-related matters online because maintaining occasional social media contact is acceptable when the relationship remains friendly rather than clinical.",false],
+
+["Ignore the request entirely without discussing it because responding could unintentionally encourage further personal communication outside of school.",false]
+
+]),
+
+q2:
+"Later that day, Jordan's parent offers you an expensive gift basket valued at several hundred dollars and explains that refusing the gift would make the family feel unappreciated after everything you have done to help Jordan succeed. You genuinely appreciate the family's gratitude but understand that accepting valuable gifts may influence, or appear to influence, professional judgment and could create concerns regarding fairness and objectivity. You want to respond respectfully while maintaining ethical standards and preserving the positive relationship that has developed with the family. Which response is the most appropriate?",
+
+c2:shuffle([
+
+["Thank the family sincerely for their kindness, explain that professional ethics generally prevent accepting expensive personal gifts, decline the gift respectfully, and encourage the family to express appreciation in a manner consistent with district policy if they wish.",true],
+
+["Accept the gift because the school year has ended and accepting appreciation after services are completed no longer creates an ethical concern.",false],
+
+["Accept the gift but promise that it will never influence your future professional decisions, eliminating any appearance of a conflict of interest because your intentions remain ethical.",false]
+
+]),
+q3:
+"Several days before the last day of school, Jordan asks whether they can continue meeting with you informally over the summer because they feel safer talking with you than with anyone else. Jordan explains that their outside therapist has recently changed practices, creating a temporary gap in services, and worries that they will lose the progress they have made throughout the year. Although you genuinely care about Jordan's well-being, you recognize that continuing a counseling relationship outside of your professional school role could create dual relationship concerns and exceed the responsibilities of a school psychologist. Before responding, you consider both your ethical obligation to avoid boundary violations and your responsibility to ensure Jordan has access to appropriate support. Which response best reflects ethical school psychology practice?",
+
+c3:shuffle([
+
+["Explain that your role as Jordan's school psychologist is limited to services provided within your professional responsibilities, assist the family in identifying appropriate community mental health resources for the summer, provide information regarding emergency resources if needed, and reassure Jordan that school-based services can resume appropriately when the new school year begins.",true],
+
+["Agree to continue meeting Jordan at a local coffee shop throughout the summer because maintaining continuity of care is more important than preserving professional boundaries when a student has made significant progress.",false],
+
+["Offer to communicate with Jordan exclusively through your personal phone number and social media accounts until school resumes because informal communication does not count as professional counseling services.",false]
+
+]),
+
+q4:
+"At the conclusion of the school year, you prepare your final documentation regarding Jordan's progress, including the family's expression of gratitude, the declined gift, the social media request, and your discussion with Jordan about appropriate professional boundaries. You understand that these interactions demonstrate ethical decision-making and may help future school psychologists understand how services concluded at the end of the year. Professional documentation should accurately describe the events, the ethical reasoning supporting your decisions, and any referrals or follow-up recommendations that were provided. Which documentation approach best reflects professional school psychology practice?",
+
+c4:shuffle([
+
+["Document the interactions objectively, including the social media request, the offered gift, your explanation of professional boundaries, any referrals made for continued services, and the rationale supporting each decision while avoiding unnecessary personal opinions or speculation.",true],
+
+["Avoid documenting any of the interactions because boundary-related conversations are considered informal and therefore do not belong in the student's professional record.",false],
+
+["Include extensive personal reflections describing how emotionally rewarding your relationship with Jordan became during the school year and explain why you considered making an exception to district policy because of the trust that had developed.",false]
+
+])
+},
+{
+title:"Case 12: Accidental Confidentiality Breach and Ethical Recovery",
+
+story:
+"It is now mid-June, and Jordan has completed nearly a full year of psychological services and intervention planning. While preparing documentation to send to Jordan's intervention team, you accidentally email a progress summary containing confidential psychological information to the wrong staff member, who has no legitimate educational interest in the records. Within minutes, you realize the mistake after noticing the incorrect email recipient. Although the staff member has not yet responded, you recognize that confidential student information has already been disclosed outside of appropriate professional channels. You must now respond quickly while balancing transparency, student privacy, district procedures, and your ethical responsibility to minimize harm resulting from the breach.",
+
+q1:
+"You immediately recognize that confidential information has been sent to an unauthorized school employee. Although the disclosure was accidental, the information has already left your control and could potentially be viewed before corrective action is taken. Ethical practice requires accepting responsibility for mistakes, acting promptly to reduce harm, and following district procedures rather than attempting to quietly solve the problem on your own. Which response best reflects ethical school psychology practice?",
+
+c1:shuffle([
+
+["Immediately contact the unintended recipient, request that the message be deleted without being read if possible, notify your appropriate supervisor according to district policy, document the incident, and begin following established confidentiality breach procedures while considering whether additional notification requirements apply.",true],
+
+["Delete the email from your own Sent folder and wait to see whether the unintended recipient notices the mistake before deciding whether additional action is necessary, since the disclosure was unintentional.",false],
+
+["Send a second email asking the recipient to ignore the first message and assume the situation has been resolved without notifying anyone else because the mistake was accidental rather than intentional.",false]
+
+]),
+
+q2:
+"Your supervisor asks you to describe exactly what information was disclosed and whether the unauthorized staff member has confirmed opening the email. At the same time, you begin considering whether Jordan's family should be informed about the breach. While transparency is an important ethical principle, you also want to avoid causing unnecessary distress before understanding the full circumstances of the incident. You must now determine the most professionally appropriate communication strategy. Which response best demonstrates ethical decision-making?",
+
+c2:shuffle([
+
+["Work with your supervisor to determine the scope of the disclosure, follow district policy regarding breach notification, communicate honestly with the family if notification is required, and accurately explain the corrective actions being taken to protect Jordan's confidential information.",true],
+
+["Avoid informing the family unless they independently discover the mistake because discussing accidental disclosures may unnecessarily damage their confidence in the school's psychological services.",false],
+
+["Immediately send Jordan's family every email exchanged after the mistake occurred so they have unrestricted access to all internal discussions regarding the incident, regardless of whether those communications are relevant to the breach itself.",false]
+
+]),
+q3:
+"After reviewing the incident, an administrator quietly suggests that because the confidential email was deleted quickly and the staff member claims they did not read it, there is no reason to formally report the event or include it in Jordan's educational record. The administrator explains that documenting the mistake could expose the district to criticism and believes the situation has already been resolved. While you understand the administrator's concern, you also recognize that professional integrity requires transparency, accountability, and compliance with ethical and legal standards. Before deciding how to proceed, you consider your responsibility to both the student and the profession. Which response best reflects ethical school psychology practice?",
+
+c3:shuffle([
+
+["Explain that confidentiality breaches should be handled according to district policy regardless of whether harm appears minimal, accurately document the incident, consult appropriate supervisors, and ensure any required notifications or corrective actions are completed in accordance with ethical and legal standards.",true],
+
+["Agree to leave the incident undocumented because no lasting harm appears to have occurred and documenting the mistake could unnecessarily damage the school's reputation.",false],
+
+["Delete all remaining records related to the email mistake because removing evidence of the error will prevent future misunderstandings and protect everyone involved from unnecessary scrutiny.",false]
+
+]),
+
+q4:
+"Following completion of the district's confidentiality review, you are asked to prepare final documentation describing the breach, the corrective actions taken, and recommendations for preventing similar incidents in the future. You recognize that professional documentation should demonstrate accountability, accurately describe the facts, and clearly explain the rationale supporting every significant decision made during the response process. Future supervisors or school psychologists reviewing the record should be able to understand both what happened and how the situation was managed. Which documentation strategy best demonstrates ethical and professional school psychology practice?",
+
+c4:shuffle([
+
+["Document the timeline of the incident, identify the information that was inadvertently disclosed, summarize consultations with supervisors, describe corrective actions taken to reduce potential harm, explain the rationale supporting all decisions, and include recommendations for improving future confidentiality safeguards while maintaining objective, factual language.",true],
+
+["Write only a brief statement indicating that an email was accidentally sent to the wrong person because documenting additional details could increase legal liability if the records are reviewed later.",false],
+
+["Include personal opinions criticizing the district's technology systems and speculate about which staff members may have contributed to the mistake even though those conclusions are not supported by objective evidence.",false]
+
+])
+},
+{
+title:"Case 13: Capstone Certification Assessment — End-of-Year Multidisciplinary Ethical Review",
+
+story:
+"It is now the final week of the school year, and Jordan's multidisciplinary support team has gathered to review an entire year of assessment data, counseling progress, intervention outcomes, crisis responses, consultation efforts, and family collaboration. Present at the meeting are Jordan, Jordan's parent, two classroom teachers, the principal, the special education coordinator, and Jordan's outside therapist, who has been working collaboratively with the school after appropriate consent was obtained. Although Jordan has made significant progress academically, socially, and emotionally, several team members disagree about the most appropriate plan for next year. Some believe Jordan no longer requires formal psychological services because of the improvements demonstrated during the spring semester, while others argue that removing supports too quickly could increase the likelihood of future setbacks. As the school psychologist responsible for coordinating the discussion, you must integrate everything learned throughout the year while ensuring that ethical principles, student welfare, collaboration, and professional judgment remain at the center of every recommendation.",
+
+q1:
+"As the meeting begins, several participants immediately begin debating possible placements and services before everyone has had an opportunity to review the complete assessment data collected throughout the year. Jordan appears increasingly uncomfortable as adults begin discussing the student's future without first inviting Jordan to participate in the conversation. You recognize that effective multidisciplinary meetings should be collaborative, data-driven, and respectful of both the student's voice and the perspectives of all team members. Before discussing recommendations, you consider how to structure the meeting in a manner that promotes ethical decision-making and meaningful collaboration. Which response best reflects professional school psychology practice?",
+
+c1:shuffle([
+
+["Pause the discussion, summarize the purpose of the meeting, review the available assessment and intervention data objectively, invite Jordan and the family to share their perspectives before recommendations are discussed, and facilitate a collaborative conversation that integrates all relevant information before decisions are made.",true],
+
+["Allow administrators to determine the meeting agenda because they are ultimately responsible for making educational decisions and can summarize the psychological information for the rest of the team later if necessary.",false],
+
+["Recommend continuing all current services exactly as they are without reviewing new data because maintaining consistency is generally preferable to reconsidering successful intervention plans.",false]
+
+]),
+
+q2:
+"During the meeting, Jordan's parent asks why recommendations have changed throughout the school year, noting that earlier interventions focused primarily on anxiety while more recent discussions emphasize independence and gradual reduction of supports. Jordan also asks whether the improvements made this year mean counseling was no longer necessary or whether future challenges should still be expected. You recognize that families often interpret changing recommendations as inconsistency, even when those recommendations appropriately reflect the student's progress over time. Before responding, you consider how to explain the relationship between ongoing assessment, intervention, and ethical decision-making. Which response best demonstrates professional practice?",
+
+c2:shuffle([
+
+["Explain that ethical school psychology practice relies on continuous data collection and ongoing evaluation, meaning recommendations naturally evolve as students respond to interventions, develop new skills, and demonstrate changing educational needs rather than remaining fixed throughout the year.",true],
+
+["Explain that the original recommendations were probably too cautious and that the team's understanding of Jordan's needs changed mainly because different professionals had different personal opinions during the school year.",false],
+
+["Assure the family that no future concerns are expected because Jordan has improved significantly, making additional monitoring or future school psychological involvement unnecessary regardless of changing circumstances.",false]
+
+]),
+q3:
+"Near the end of the meeting, disagreement develops among the multidisciplinary team regarding Jordan's plan for the following school year. One teacher believes Jordan should exit all intervention services immediately because academic performance has improved substantially, while the outside therapist recommends maintaining every current support without change for another full year. The principal asks you to 'make the final recommendation' because everyone trusts your professional judgment, but you recognize that ethical school psychology practice relies on collaborative decision-making rather than individual authority. Before responding, you carefully consider the available data, Jordan's perspective, family input, and the expertise of every professional involved. Which response best demonstrates ethical leadership and professional collaboration?",
+
+c3:shuffle([
+
+["Facilitate a collaborative discussion that reviews the available evidence, encourages each team member—including Jordan and the family—to contribute their perspective, identifies areas of agreement and disagreement, and develops recommendations that are supported by the comprehensive data rather than the opinions of any single individual.",true],
+
+["Recommend maintaining every existing service exactly as it currently exists because making no changes is the safest option whenever professionals disagree about future planning.",false],
+
+["Accept responsibility for making the final decision independently because the school psychologist has the highest level of training regarding psychological services and should therefore determine the educational plan without requiring team consensus.",false]
+
+]),
+
+q4:
+"The meeting concludes successfully, and you return to your office to complete Jordan's final school psychology documentation for the year. Your records will become part of Jordan's educational history and may later be reviewed by future school psychologists, educators, administrators, families, or hearing officers if questions arise regarding the decisions made throughout the year. You recognize that your final documentation should summarize Jordan's progress, accurately describe the ethical reasoning supporting recommendations, acknowledge remaining areas of concern, and provide clear guidance for future professionals who may continue supporting Jordan. Which documentation approach best represents exemplary professional school psychology practice?",
+
+c4:shuffle([
+
+["Prepare a comprehensive, objective summary that integrates assessment findings, intervention outcomes, consultation activities, family collaboration, crisis responses, ethical decision-making processes, and recommendations for future services while clearly explaining the evidence supporting each conclusion and maintaining respectful, professional language throughout the report.",true],
+
+["Write a brief statement indicating that Jordan successfully completed the school year and no further explanation is necessary because future professionals can review previous records if they require additional information.",false],
+
+["Focus primarily on the most difficult situations encountered during the year and include personal opinions regarding which staff members contributed most to Jordan's progress so future educators understand your perspective on the team's performance.",false]
+
+])
+}
+];
+
+/* ---------------- UTIL ---------------- */
+function shuffle(arr){
+return arr.sort(()=>Math.random()-0.5);
+}
+
+/* ---------------- START ---------------- */
+
+function start(){
+state.name=document.getElementById("name").value||"Trainee";
+document.getElementById("home").classList.add("hidden");
+document.getElementById("dash").classList.remove("hidden");
+document.getElementById("welcome").innerText="Welcome, "+state.name;
+render();
+}
+
+/* ---------------- RENDER ---------------- */
+
+function render(){
+document.getElementById("i").innerText=state.i;
+
+let msg="";
+if(state.risk) msg+="⚠ Elevated risk trajectory active. ";
+if(state.early) msg+="✔ Early intervention improving outcomes. ";
+
+document.getElementById("state").innerText=msg;
+}
+
+/* ---------------- CASE ---------------- */
+
+let answers={};
+
+function openCase(){
+document.getElementById("dash").classList.add("hidden");
+document.getElementById("case").classList.remove("hidden");
+
+let c=cases[state.i];
+
+document.getElementById("title").innerText=c.title;
+document.getElementById("story").innerText=c.story;
+
+load("c1","q1",c);
+load("c2","q2",c);
+load("c3","q3",c);
+load("c4","q4",c);
+
+document.getElementById("fb").classList.add("hidden");
+answers={};
+}
+
+function load(cid,qid,c){
+document.getElementById(qid).innerText="Select the most appropriate professional judgment.";
+
+let html="";
+c[cid].forEach((o,i)=>{
+html+=`<div class="choice" onclick="pick('${cid}',${i},this)">${o[0]}</div>`;
+});
+
+document.getElementById(cid).innerHTML=html;
+}
+
+/* ---------------- SELECTION + IMMEDIATE FEEDBACK ---------------- */
+
+function pick(section,i,el){
+
+document.querySelectorAll(`#${section} .choice`).forEach(x=>{
+x.classList.remove("selected","correct","wrong");
+});
+
+el.classList.add("selected");
+
+answers[section]=i;
+
+let c=cases[state.i];
+let opt=c[section][i];
+
+if(opt[1]){
+el.classList.add("correct");
+state.score+=2;
+}else{
+el.classList.add("wrong");
+state.score-=1;
+}
+}
+
+/* ---------------- EVALUATION ---------------- */
+
+function evaluate(){
+let c=cases[state.i];
+let total=0;
+
+["c1","c2","c3","c4"].forEach(s=>{
+total+=c[s][answers[s]||0][1]?1:0;
+});
+
+state.journal.push(`${c.title} → score ${total}/4`);
+
+if(total<=1) state.risk=true;
+if(total>=3) state.early=true;
+
+document.getElementById("feedback").innerHTML=
+`<b>Certification Board Evaluation</b><br><br>
+Score: ${total}/4<br><br>
+This reflects integration of ethical reasoning, clinical judgment, stakeholder management, and documentation standards.<br><br>
+Outcome classification will influence future case complexity.`;
+
+document.getElementById("fb").classList.remove("hidden");
+}
+
+document.addEventListener("click",()=>{
+if(Object.keys(answers).length===4){
+evaluate();
+}
+});
+
+/* ---------------- NEXT ---------------- */
+
+function next(){
+state.i++;
+if(state.i>=cases.length){
+final();
+return;
+}
+render();
+document.getElementById("case").classList.add("hidden");
+document.getElementById("dash").classList.remove("hidden");
+}
+
+/* ---------------- FINAL ---------------- */
+
+function final(){
+document.getElementById("case").classList.add("hidden");
+document.getElementById("dash").classList.add("hidden");
+document.getElementById("final").classList.remove("hidden");
+
+let r="<h3>Certification Complete</h3>";
+r+=`Total Simulation Score Impact: ${state.score}<br><br>`;
+
+r+="<h3>Case History</h3>";
+state.journal.forEach(j=>r+=`📄 ${j}<br>`);
+
+r+="<h3>System Status</h3>";
+r+=`Risk Flag: ${state.risk}<br>`;
+r+=`Early Intervention Flag: ${state.early}<br>`;
+
+document.getElementById("report").innerHTML=r;
+}
+
+</script>
+
+</body>
+</html>
